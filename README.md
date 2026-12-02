@@ -29,7 +29,7 @@ python agent.py "Which US states passed AI hiring laws in 2026?"
 ## In your own pipeline
 
 ```python
-from llama_index.core import VectorStoreIndex
+from llama_index.core import SummaryIndex
 from specstream_llamaindex import SpecStreamReader, SpecStreamRetriever
 
 nodes = SpecStreamRetriever(num=10).retrieve("EU battery regulation due diligence deadline")
@@ -37,7 +37,7 @@ for n in nodes:
     print(n.score, n.node.metadata["url"], n.node.text[:80])
 
 docs = SpecStreamReader().load_data([n.node.metadata["url"] for n in nodes[:5]])
-index = VectorStoreIndex.from_documents(docs)     # or add them to the index you already have
+answer = SummaryIndex.from_documents(docs).as_query_engine().query("When is the due diligence deadline?")
 ```
 
 `SpecStreamRetriever` returns one `NodeWithScore` per result: its text is the page lines that best match the query, its metadata the `url`, `title` and `published` date, ranked first to last. `SpecStreamReader` keeps the pages that read `ok` and drops menus, footers and ads; PDFs, Word and Excel files come back as text, 20 pages per call.
